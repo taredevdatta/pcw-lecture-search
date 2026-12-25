@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PCW Lecture Search</title>
+<meta name="claude:search" content="A colourful lecture search dashboard for PCW. Students search lectures with typo-tolerant search, filter by teacher, topic, paper or year, and open recordings, content, view study material and teacher CVs, with a paper carousel, stat tiles and charts. Covers Research Methodology, Computer Application, and Research and Publication Ethics.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f4fb;--card:#fff;--ink:#14162b;--mut:#5b5f7a;--line:#e2e4f0;--acc:#4a35c4;--c0:#257de0;--c1:#f47230;--c2:#00b894;--shadow:0 6px 24px #2a1f6b14}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f12;--card:#191919;--ink:#eeeef4;--mut:#a5a7bb;--line:#2e2e36;--acc:#a99bff;--c0:#338ced;--c1:#e76624;--c2:#00a888;--shadow:none}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+h1,h2,h3{font-family:Sora,Inter,system-ui,sans-serif;line-height:1.25}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{border-radius:24px;padding:36px 24px;color:#fff;background:radial-gradient(circle at 85% 10%,#ff7ac8aa,transparent 45%),radial-gradient(circle at 10% 100%,#19c6b099,transparent 45%),linear-gradient(120deg,#25176e,#5b3fd6,#25176e);background-size:100% 100%,100% 100%,220% 100%;animation:flow 12s ease-in-out infinite alternate}
+@keyframes flow{to{background-position:0 0,0 0,100% 0}}
+.hero h1{margin:0;font-size:clamp(2rem,7vw,3.2rem)}.hero p{margin:8px 0 0;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font:700 2rem/1.1 Sora,system-ui,sans-serif;color:var(--acc)}.stat span{font-size:.8rem;color:var(--mut)}
+.car{position:relative;margin:20px 0}.track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px}
+.slide{position:relative;overflow:hidden;flex:0 0 100%;min-width:0;scroll-snap-align:start;border-radius:20px;padding:24px;color:#fff}
+.s0{background:linear-gradient(135deg,#0d3f86,#257de0)}.s1{background:linear-gradient(135deg,#8a2f07,#d4560f)}.s2{background:linear-gradient(135deg,#04503f,#008a70)}
+.slide svg{position:absolute;right:-10px;top:-6px;width:170px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.2}
+.slide h2{margin:2px 0;font-size:clamp(1.4rem,4.5vw,2rem);position:relative}.slide p{margin:4px 0 16px;position:relative}
+.slide button{background:#fff;color:#14162b;border:0;border-radius:99px;padding:9px 18px;font-weight:700}
+.yr{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.slide .yr button{color:#fff;border:1px solid #fff8;background:#ffffff1f;border-radius:10px;padding:6px 14px;font-weight:600}.slide .yr button:hover{background:#ffffff45}
+.nav{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px}.nav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+.nav .dot{width:10px;height:10px;padding:0;background:var(--line);border:0}.nav .dot[aria-current=true]{width:28px;border-radius:9px;background:var(--acc)}
+.f,.panel,.lec{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.f{padding:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.f label{font-size:.8rem;color:var(--mut);min-width:0}.f .w{grid-column:1/-1}
+input,select,.f button{display:block;width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px}
+.f button{grid-column:1/-1}
+#count{font:700 1.15rem Sora,system-ui,sans-serif;margin:20px 0 10px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{padding:16px;min-width:0}.panel h3{margin:0 0 10px;font-size:1rem}
+.donut{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}.donut svg{width:150px}.donut text{fill:var(--ink);font:700 22px Sora,system-ui}
+.donut circle{fill:none;stroke-width:18;cursor:pointer;transition:stroke-dasharray .6s,stroke-dashoffset .6s}
+.leg button{display:flex;gap:8px;align-items:center;background:none;border:0;padding:4px 0;font-size:.85rem;text-align:left}
+i.k{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}
+.cols{display:flex;align-items:flex-end;justify-content:space-around;height:170px;gap:10px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;background:none;border:0;padding:0;font-size:.8rem;width:52px}
+.stack{display:flex;flex-direction:column-reverse;gap:2px;width:30px;border-radius:4px 4px 0 0;overflow:hidden}.stack span{transition:height .6s}
+.bar{display:grid;grid-template-columns:minmax(0,46%) 1fr 30px;gap:8px;align-items:center;width:100%;background:none;border:0;border-radius:8px;padding:4px 2px;font-size:.82rem;text-align:left}
+.bar:hover,.col:hover{background:var(--bg)}.bar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track2{display:flex;gap:2px;height:14px}.track2 span{border-radius:0;animation:grow .7s ease-out;transform-origin:left}.track2 span:last-child{border-radius:0 4px 4px 0}
+@keyframes grow{from{transform:scaleX(0)}}
+.key{display:flex;flex-wrap:wrap;gap:14px;margin:12px 2px;font-size:.82rem;color:var(--mut)}.key span{display:flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lec{padding:14px;border-top:5px solid var(--k);animation:up .35s ease-out;min-width:0;display:flex;flex-direction:column;gap:8px}
+.lec:hover{transform:translateY(-2px)}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.lec h3{margin:0;font-size:.98rem}.meta{margin:0;font-size:.8rem;color:var(--mut)}
+.who{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:auto}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:.75rem;border:2px solid var(--k);background:var(--bg)}
+.l{display:flex;flex-wrap:wrap;gap:8px}.l a{font-size:.85rem;font-weight:600;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:5px 14px}.l a:first-child{background:var(--acc);border-color:var(--acc);color:var(--card)}
+#more{display:block;margin:16px auto;background:var(--card);border:1.5px solid var(--acc);color:var(--acc);border-radius:99px;padding:10px 26px;font-weight:700}
+@media(max-width:680px){.charts,.grid{grid-template-columns:1fr}.stats,.f{grid-template-columns:1fr 1fr}.slide svg{width:120px}}
+.prof,.res{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.prof{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.prof .av{width:64px;height:64px;font-size:1.2rem;--k:var(--acc)}.prof h3{margin:0}.prof div{flex:1;min-width:180px}
+.btn{display:inline-block;background:var(--acc);color:var(--card);border-radius:99px;padding:8px 18px;font-weight:700;text-decoration:none}
+.cv{font-size:.75rem;font-weight:700;color:var(--acc);border:1.5px solid var(--acc);border-radius:99px;padding:1px 9px;text-decoration:none}
+.res h3{margin:0 0 8px;font-size:1rem}.res details{border-top:1px solid var(--line);padding:8px 0}.res summary{cursor:pointer;font-weight:600}.res li{margin:4px 0;overflow-wrap:anywhere}.res a:not(.btn){color:var(--acc)}
+.hero .uni{margin:0 0 6px;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.hero .by{display:inline-block;margin-top:16px;padding:5px 14px;border-radius:99px;background:#ffffff26;font-size:.9rem}
+footer{text-align:center;margin:32px 0 12px;padding:20px 12px;border-top:1px solid var(--line);color:var(--mut);font-size:.9rem}footer b{color:var(--ink);font-size:1.05rem}
+#top{position:fixed;right:16px;bottom:16px;width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:var(--card);font-size:1.3rem;box-shadow:var(--shadow)}
+</style></head><body><main>
+<header class="hero"><p class="uni">Gondwana University, Gadchiroli</p><h1>PCW Lecture Search</h1><p>Every session, every teacher, every recording. Find it in seconds.</p><p class="by">Concept and design: <b>Dr. Devdatta Tare</b></p></header>
+<div class="stats"><div class="stat"><b id="n0">0</b><span>Lectures</span></div><div class="stat"><b id="n1">0</b><span>Teachers</span></div><div class="stat"><b id="n2">0</b><span>Papers</span></div><div class="stat"><b id="n3">0</b><span>Years</span></div></div>
+<div class="car"><div class="track" id="track">
+<article class="slide s0" aria-label="Research Methodology"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="42" cy="42" r="26"/><path d="M61 61l24 24M30 46l8-10 8 6 9-12"/></svg><small>Paper 1</small><h2>Research Methodology</h2><p>Design a study, sample it, test it, report it</p><button type="button" data-paper="Research Methodology">See its lectures</button><div class="yr"><button type="button" data-year="2025">2025</button><button type="button" data-year="2024">2024</button><button type="button" data-year="2022">2022</button><button type="button" data-year="2021">2021</button></div></article>
+<article class="slide s1" aria-label="Computer Application"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="20" width="72" height="48" rx="6"/><path d="M4 80h92M32 54V42M50 54V32M68 54V38"/></svg><small>Paper 2</small><h2>Computer Application</h2><p>Email and Drive, Word, Excel, PowerPoint</p><button type="button" data-paper="Computer Application">See its lectures</button><div class="yr"><button type="button" data-year="2025">2025</button><button type="button" data-year="2024">2024</button><button type="button" data-year="2022">2022</button><button type="button" data-year="2021">2021</button></div></article>
+<article class="slide s2" aria-label="Research and Publication Ethics"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10l34 12v26c0 22-15 35-34 42-19-7-34-20-34-42V22z"/><path d="M34 49l12 12 22-24"/></svg><small>Paper 3</small><h2>Research and Publication Ethics</h2><p>Integrity, plagiarism, journals and metrics</p><button type="button" data-paper="Research and Publication Ethics">See its lectures</button><div class="yr"><button type="button" data-year="2025">2025</button><button type="button" data-year="2024">2024</button><button type="button" data-year="2022">2022</button><button type="button" data-year="2021">2021</button></div></article>
+</div><div class="nav"><button type="button" id="prev" aria-label="Previous paper">‹</button><button type="button" class="dot" aria-label="Paper 1"></button><button type="button" class="dot" aria-label="Paper 2"></button><button type="button" class="dot" aria-label="Paper 3"></button><button type="button" id="next" aria-label="Next paper">›</button></div></div>
+<div class="f" id="finder">
+<label class="w">Search lectures (topic, teacher, date; small spelling mistakes are fine)<input id="q" type="search" placeholder="e.g. shinde, sampling, plagarism" autocomplete="off"></label>
+<label>Paper<select id="p"><option value="">All papers</option></select></label>
+<label>Topic<select id="g"><option value="">All topics</option></select></label>
+<label>Teacher<select id="w"><option value="">All teachers</option></select></label>
+<label>Year<select id="y"><option value="">All years</option></select></label>
+<button id="reset" type="button">Clear all filters</button></div>
+<p id="count" aria-live="polite">Loading lectures…</p>
+<div id="prof" class="prof" hidden></div><div id="res" class="res" hidden></div>
+<div class="charts">
+<section class="panel"><h3>Share by paper</h3><div class="donut"><svg id="donut" viewBox="0 0 160 160" role="img" aria-label="Lectures by paper"></svg><div class="leg" id="leg"></div></div></section>
+<section class="panel"><h3>Lectures by year</h3><div class="cols" id="cy"></div></section>
+<section class="panel"><h3>Topics <small class="meta">(tap to filter)</small></h3><div id="ct"></div></section>
+<section class="panel"><h3>Top teachers <small class="meta">(tap to filter)</small></h3><div id="cw"></div></section>
+</div>
+<div class="key" id="key"></div>
+<div class="grid" id="list"></div>
+<button id="more" type="button" hidden>Show more</button>
+<footer><b>Dr. Devdatta Tare</b><br>Assistant Professor, Post Graduate Teaching Department of Commerce<br>Gondwana University, Gadchiroli<br><small>Last updated: 25 Dec 2026</small></footer>
+<button type="button" id="top" aria-label="Back to top" hidden>↑</button>
+</main>
+<script>
+const $=id=>document.getElementById(id),ids=['q','w','g','p','y'];
+const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
+function dist(a,b){let pp=[],p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);c[j]=v}pp=p;p=c}return p[b.length]}
+// fuzzy membership of one query word in one record word, 0 to 1
+function score(q,w){if(q===w)return 1;if(w.startsWith(q))return .95;if(q.length>2&&w.includes(q))return .85;if(q.length<4||/\d/.test(q))return 0;const s=1-Math.min(dist(q,w)/q.length,dist(q,w.slice(0,q.length))/q.length+.05);return s>=.7?s*.9:0}
+let data=[],shown=30,hits=[];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function link(t,u){const a=el('a','',t);a.href=u;a.target='_blank';a.rel='noopener';return a}
+function when(d){const m=d.match(/(\d+)\D*?([A-Za-z]{3}|\/\d\d\/)\D*(\d{4})/);if(!m)return 0;const mo=m[2][0]==='/'?+m[2].slice(1,3)-1:'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase())/3;return new Date(+m[3],mo,+m[1]).getTime()}
+function draw(){const L=$('list');L.textContent='';for(const r of hits.slice(0,shown)){const a=el('article','lec');a.style.setProperty('--k',color(r.p));
+const w=el('div','who');w.append(el('span','av',initials(r.w)),el('span','',r.w||'Teacher not listed'));if(r.cv){const c=link('CV',r.cv);c.className='cv';c.setAttribute('aria-label','CV of '+r.w);w.append(c)}
+a.append(el('p','meta',`${r.p}${r.u?' · Unit '+r.u:''}`),el('h3','',r.t),el('p','meta',`📅 ${r.d}`),w);const l=el('div','l');r.rec.forEach((u,i)=>l.append(link(r.rec.length>1?`▶ Part ${i+1}`:'▶ Recording',u)));r.c.forEach(u=>l.append(link('Content',u)));a.append(l);if(!r.rec.length)a.append(el('p','meta','Recording not available'));L.append(a)}$('more').hidden=hits.length<=shown}
+const initials=n=>n?n.replace(/\(.*?\)/g,'').split(/[ .]+/).filter(Boolean).map(s=>s[0]).slice(0,3).join(''):'–';
+let RES={syl:{},read:{},extra:{},asg:[]};
+function profile(){const P=$('prof'),n=$('w').value;P.hidden=!n;P.textContent='';if(!n)return;const rows=data.filter(r=>r.w===n),cv=[...rows].sort((a,b)=>b.y-a.y).find(r=>r.cv),box=el('div');
+box.append(el('h3','',n),el('p','meta',`${rows.length} lecture${rows.length>1?'s':''} · ${[...new Set(rows.map(r=>r.p))].join(', ')} · ${[...new Set(rows.map(r=>r.y))].sort().join(', ')}`));P.append(el('span','av',initials(n)),box);
+if(cv){const a=link('View CV',cv.cv);a.className='btn';P.append(a)}else P.append(el('p','meta','CV not available'))}
+function item(u,t,note){const li=el('li');li.append(link(t,u));if(note)li.append(' · '+note);return li}
+function resources(){const R=$('res'),p=$('p').value,y=$('y').value;R.hidden=!p;R.textContent='';if(!p)return;R.append(el('h3','',`${p}${y?' · '+y:''}: study material`));
+const d=(title,open)=>{const x=el('details');x.open=!!open;x.append(el('summary','',title));R.append(x);return x};
+const years=(y?[y]:['2025','2024','2022','2021']).filter(v=>RES.syl[p+'|'+v]||RES.extra[p+'|'+v]);
+if(years.length){const x=d('Syllabus',true),ul=el('ul');for(const v of years){if(RES.syl[p+'|'+v])ul.append(item(RES.syl[p+'|'+v],'Syllabus '+v));const e=RES.extra[p+'|'+v];if(e)ul.append(item(e[1],e[0]))}x.append(ul)}
+const list=RES.read[p]||[];if(list.length){const x=d(`Additional reading (${list.length})`),ul=el('ul');list.forEach(([u,t,h])=>ul.append(item(u,t,t===h?'':h)));x.append(ul)}
+const tags={'Research and Publication Ethics':/^(RPE|संशोधन आणि प्रकाशन)/,'Research Methodology':/^(RM\b|संशोधन पद्धती)/,'Computer Application':/^(CA\b|Computer|संगणक)/};
+if(!y||y==='2025')for(const [title,lines] of RES.asg.filter(s=>tags[p].test(s[0]))){const x=d('Assignment 2025: '+title);for(const t of lines)x.append(el('p','',t))}}
+const PAPERS=['Research Methodology','Computer Application','Research and Publication Ethics'],color=p=>`var(--c${PAPERS.indexOf(p)})`;
+function pick(k,v){$(k).value=$(k).value===String(v)?'':String(v);k==='p'?newPaper():run()}
+const split=rows=>PAPERS.map(p=>rows.filter(r=>r.p===p).length);
+function segs(box,c,dim,total){c.forEach((n,i)=>{if(!n)return;const s=el('span');s.style.background=`var(--c${i})`;s.style[dim]=n/total*100+'%';box.append(s)})}
+const tip=(c,name)=>name+': '+c.map((n,i)=>n?`${PAPERS[i]} ${n}`:'').filter(Boolean).join(', ');
+function bars(id,k,groups){const box=$(id);box.textContent='';const max=Math.max(1,...groups.map(g=>g[1].length));for(const [name,rows] of groups){const c=split(rows),b=el('button','bar'),t=el('span','track2');b.type='button';b.title=tip(c,name);b.setAttribute('aria-pressed',$(k).value===name);segs(t,c,'width',max);b.append(el('span','',name),t,el('b','',rows.length));b.onclick=()=>pick(k,name);box.append(b)}if(!groups.length)box.append(el('p','meta','Nothing to show'))}
+function group(key){const m=new Map;for(const r of hits)for(const v of [key(r)].flat())if(v){if(!m.has(v))m.set(v,[]);m.get(v).push(r)}return [...m].sort((a,b)=>b[1].length-a[1].length)}
+function count(id,to){const e=$(id),from=+e.textContent,t0=performance.now();e.dataset.to=to;const step=t=>{if(+e.dataset.to!==to)return;const k=Math.min(1,(t-t0)/600);e.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);setTimeout(()=>{if(+e.dataset.to===to)e.textContent=to},700)}
+function charts(){const by=split(hits),total=hits.length;
+count('n0',total);count('n1',new Set(hits.map(r=>r.w).filter(Boolean)).size);count('n2',by.filter(Boolean).length);count('n3',new Set(hits.map(r=>r.y)).size);
+const svg=$('donut'),NS='http://www.w3.org/2000/svg';if(!svg.firstChild){for(let i=0;i<3;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',80);c.setAttribute('cy',80);c.setAttribute('r',64);c.setAttribute('transform','rotate(-90 80 80)');c.style.stroke=`var(--c${i})`;c.append(document.createElementNS(NS,'title'));c.onclick=()=>pick('p',PAPERS[i]);svg.append(c)}const t=document.createElementNS(NS,'text');t.setAttribute('x',80);t.setAttribute('y',88);t.setAttribute('text-anchor','middle');svg.append(t)}
+const C=2*Math.PI*64,many=by.filter(Boolean).length>1;let off=0;by.forEach((n,i)=>{const c=svg.children[i],len=total?n/total*C:0;c.style.strokeDasharray=`${Math.max(0,len-(many&&n?2:0))} ${C}`;c.style.strokeDashoffset=-off;c.firstChild.textContent=`${PAPERS[i]}: ${n}`;off+=len});svg.lastChild.textContent=total;
+const leg=$('leg');leg.textContent='';PAPERS.forEach((p,i)=>{const b=el('button'),k=el('i','k');b.type='button';k.style.background=`var(--c${i})`;b.append(k,el('span','',`${p} · ${by[i]}`));b.onclick=()=>pick('p',p);leg.append(b)});
+const cy=$('cy');cy.textContent='';const ys=group(r=>String(r.y)).sort((a,b)=>a[0]-b[0]),max=Math.max(1,...ys.map(g=>g[1].length));for(const [y,rows] of ys){const c=split(rows),b=el('button','col'),s=el('span','stack');b.type='button';b.title=tip(c,y);s.style.height=rows.length/max*120+'px';segs(s,c,'height',rows.length);b.append(el('b','',rows.length),s,el('span','',y));b.onclick=()=>pick('y',y);cy.append(b)}
+bars('ct','g',group(r=>r.g).slice(0,8));bars('cw','w',group(r=>r.w).slice(0,8))}
+// each list offers only what fits the other choices; Paper always lists all
+const fit={p:(r,v)=>r.p===v,g:(r,v)=>r.g.includes(v),w:(r,v)=>r.w===v,y:(r,v)=>String(r.y)===v},all={};
+function options(){for(const k of ['g','w','y']){const s=$(k),cur=s.value,rows=data.filter(r=>Object.keys(fit).every(o=>o===k||!$(o).value||fit[o](r,$(o).value)));
+const ok=all[k].filter(v=>rows.some(r=>fit[k](r,String(v))));while(s.options.length>1)s.remove(1);fill(k,ok);s.value=ok.map(String).includes(cur)?cur:''}}
+// after a new paper, drop choices that do not belong to it
+function newPaper(){const v=$('p').value;let rows=data.filter(r=>!v||r.p===v);for(const k of ['g','w','y']){const c=$(k).value;if(!c)continue;const next=rows.filter(r=>fit[k](r,c));if(next.length)rows=next;else $(k).value=''}run()}
+function run(){options();shown=30;const q=norm($('q').value).split(' ').filter(Boolean),f=k=>$(k).value;
+let res=[];for(const r of data){if(f('w')&&r.w!==f('w')||f('g')&&!r.g.includes(f('g'))||f('p')&&r.p!==f('p')||f('y')&&String(r.y)!==f('y'))continue;let t=0,ok=true;for(const x of q){let b=0;for(const w of r.words){b=Math.max(b,score(x,w));if(b===1)break}if(!b){ok=false;break}t+=b}if(ok)res.push([q.length?t/q.length:0,r])}
+res.sort((a,b)=>b[0]-a[0]||b[1].at-a[1].at);
+// keep only close matches when an exact one exists
+if(q.length&&res.length){const top=res[0][0];res=res.filter(x=>x[0]>=top-.15)}
+hits=res.map(x=>x[1]);const n=new Set(hits.map(r=>r.w).filter(Boolean)).size;
+$('count').textContent=hits.length?`${hits.length} lecture${hits.length>1?'s':''} by ${n} teacher${n===1?'':'s'}`:'No lectures found. Try another word or clear the filters.';charts();profile();resources();draw()}
+function fill(id,list){for(const v of list)$(id).add(new Option(v,v))}
+const vals=()=>Object.fromEntries(ids.map(k=>[k,$(k).value]));
+window.claude?.hot?.snapshot(vals);
+async function start(saved){try{data=await(await fetch('data.json')).json();RES=await(await fetch('resources.json')).json()}catch(e){$('count').textContent='Lectures could not load. Please reload the page.';return}
+for(const r of data){r.words=norm([r.t,r.w,r.d,r.p,r.y,r.u?'unit '+r.u:'',...r.g].join(' ')).split(' ');r.at=when(r.d)}
+const u=a=>[...new Set(a)].filter(Boolean);
+all.w=u(data.map(r=>r.w)).sort((a,b)=>a.localeCompare(b));all.g=u(data.flatMap(r=>r.g)).sort();all.y=u(data.map(r=>r.y)).sort().reverse();
+fill('p',u(data.map(r=>r.p)));for(const k of ['g','w','y'])fill(k,all[k]);
+for(const k of ids)if(saved?.[k])$(k).value=saved[k];
+for(const k of ids)$(k).addEventListener('input',k==='p'?newPaper:run);
+$('reset').onclick=()=>{ids.forEach(k=>$(k).value='');run()};$('more').onclick=()=>{shown+=30;draw()};run()}
+// carousel
+const track=$('track'),dots=[...document.querySelectorAll('.dot')],at=()=>Math.round(track.scrollLeft/(track.clientWidth+12)),go=i=>track.scrollTo({left:(i+3)%3*(track.clientWidth+12),behavior:'smooth'});
+const mark=()=>dots.forEach((d,i)=>d.setAttribute('aria-current',i===at()));track.addEventListener('scroll',mark,{passive:true});mark();
+$('prev').onclick=()=>go(at()-1);$('next').onclick=()=>go(at()+1);dots.forEach((d,i)=>d.onclick=()=>go(i));
+document.querySelector('.car').addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(at()+1);if(e.key==='ArrowLeft')go(at()-1)});
+document.querySelectorAll('[data-paper]').forEach(b=>b.onclick=()=>{$('q').value='';$('p').value=b.dataset.paper;newPaper();$('finder').scrollIntoView({behavior:'smooth'})});
+const key=$('key');['Research Methodology','Computer Application','Research and Publication Ethics'].forEach((p,i)=>{const s=el('span'),k=el('i','k');k.style.background=`var(--c${i})`;s.append(k,el('span','',p));key.append(s)});
+document.querySelectorAll('[data-year]').forEach(b=>b.onclick=()=>{if(!data.length)return;ids.forEach(k=>$(k).value='');$('p').value=b.closest('.slide').getAttribute('aria-label');run();$('y').value=b.dataset.year;run();$('count').scrollIntoView({behavior:'smooth'})});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+addEventListener('scroll',()=>$('top').hidden=scrollY<700,{passive:true});$('top').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+</script></body></html>
